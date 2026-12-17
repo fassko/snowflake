@@ -1,103 +1,81 @@
-<div align="center">
-  <a href="https://flare.network/" target="blank">
-    <img src="https://content.flare.network/Flare-2.svg" width="300" alt="Flare Logo" />
-  </a>
-  <br />
-  <a href="CONTRIBUTING.md">Contributing</a>
-  ·
-  <a href="SECURITY.md">Security</a>
-  ·
-  <a href="CHANGELOG.md">Changelog</a>
-</div>
+# FlareFlake
 
-# FCC extension scaffold
+Drop a flake on a white Christmas. The stake is public. The yes or no stays encrypted to a Flare Confidential Compute machine until the snow is read.
 
-The starting point for building a Flare Confidential Compute (FCC) extension: an application that runs in a TEE beside fcc-node, reached through its own contract on chain, or through direct actions.
-The separate [tooling repo](https://github.com/flare-foundation/fce-tooling) deploys and registers extensions for development and testing, not for operating one in production.
-In production, a Safe or a contract holds the extension's roles, as [docs/owners.md](docs/owners.md) describes.
-[docs/production.md](docs/production.md) drafts running a machine in production.
+The market asks whether snow is on the ground in Rīga on Christmas morning 2026. Yes means station `RIGASLU` (Rīga Universitāte) reports `SNOWA` of at least 1 cm at 08:00 Riga time on 25 December 2026. If that row is missing, the machine uses the nearest reading between 06:00 and 10:00, then `HSNOW` for the same hour. Open-Meteo is recorded as a cross-check. LVĢMC decides.
 
-> **Work in progress.**
-> Restoring a wallet key from the data providers' backup comes later.
+Stakes are faucet USDT0 on Coston2 (`0xC1A5B41512496B80903D1f32d6dEa3a73212E71F`). This is a demonstration. Real-money betting would be regulated gambling.
 
-## What it gives you
+```
+web/            Next.js app: the market, drop a flake, my flakes, the explainer
+flareflake/     Go extension and FlareFlake.sol
+deploy/gcp/     How a production machine is registered
+```
 
-- The [rules](docs/rules.md) an extension follows, each with what enforces it, and the [assumptions](docs/assumptions.md) behind them: who can do what.
-- A template to turn into your extension, and examples, most showing more than one concept.
-- A Go library for what every extension needs: serving fcc-node, calling its sign port, decoding payloads strictly.
-- A base for the extension's entrypoint contract: sending instructions, fees, checking a TEE's signature.
-- A reproducible image: fcc-node and the extension under a launcher, the same hash from the same code.
-- The [extension contract](docs/extension-contract.md): the wire rules in any language, which `fce conformance` checks.
+A flake is one bet. The drift is the total public stake. The thaw is settlement. A refunded flake has flaked out.
 
-## Start
+## What the machine does
 
-Fork the repository, then work in `template/`.
-[Forking](docs/fork.md) says what a fork changes and what it leaves, and the [extension guide](docs/extension-guide.md) guides you from the template to your own extension.
-The [glossary](docs/glossary.md) defines the terms the docs use.
+`OPEN` records the market. `BET` decrypts a flake, checks that the plaintext names that bettor and that market, and keeps the side in memory. `SETTLE` waits until every numbered flake has arrived, fetches the LVĢMC CSV and Open-Meteo, and signs the depth, the outcome, and a two-bit side for each flake. `submitResult` checks that signature. `claim` pays `stake + stake × (losing pool − fee) / winning pool`, or the stake back when the flake is invalid, nobody bet the winning side, or the refund deadline has passed with no result.
 
-## Layout
+Checked on 3 December 2026: `DATETIME` in the LVĢMC operational file is UTC. The newest stamp was 09:00 while UTC was 09:28 and Europe/Riga was 11:28. `SNOWA` and `HSNOW` are centimetres. 08:00 Riga time on 25 December 2026 is the CSV stamp `2026.12.25 06:00:00`.
 
-- `pkg/`: the Go library every extension uses.
-  - `pkg/extension` serves the extension's API to fcc-node: a handler per op pair, answering at once or through a background job.
-  - `pkg/node` calls fcc-node's sign port, to sign or decrypt with the TEE key, or with a wallet key the TEE holds.
-  - `pkg/payload` decodes the extension's own payloads strictly: ABI only in its canonical encoding, JSON without unknown, miscased or repeated names.
-  - `pkg/persist` keeps an extension's state beyond the TEE: a log of its operations, encrypted with a key derived from a wallet key, in an outside store.
-- `template/`: the minimal extension a fork turns into its own; see its [README](template/README.md).
-- `examples/`: small extensions, laid out as the template, most showing more than one concept.
-  None of them is production-ready or audited: they show concepts, and each README's warning says what it leaves out.
-  - [`direct`](examples/direct/README.md) provisions secrets through direct actions: authorized, safe to replay, encrypted to the TEE.
-    It runs hidden auctions, with bids encrypted to the TEE through its contract and the winner signed for it, and reports its admin as state, which its contract checks.
-  - [`external-api`](examples/external-api/README.md) fetches a price from three APIs over TLS, past fcc-node's 2 s, with partial results, and signs it for its contract to check.
-  - [`wallets`](examples/wallets/README.md) signs EVM transactions with a wallet key fcc-node keeps in the TEE, for a signer the wallet's project owner names, numbered by its contract.
-  - [`capsule`](examples/capsule/README.md) keeps time capsules that outlive the TEE, in SQLite, logged encrypted to an outside store and read back by the next TEE; its contract releases them once their owners stop checking in.
-  - [`attest`](examples/attest/README.md) keeps private attestations the way `capsule` keeps its capsules, issued through encrypted direct actions, and answers yes or no, signed, for its contract to take once the answer rests on committed state.
-  - [`owners`](examples/owners/README.md) is no extension: contracts and scripts that hand an extension's roles to a Safe or a contract, as [docs/owners.md](docs/owners.md) explains.
-- `sol/`: the shared Solidity base every extension's entrypoint contract inherits, and `PersistentBase`, its extension for `pkg/persist`, with their tests and the mock FlareTeeManager extensions test against.
-- `docs/`: [the docs](docs/README.md): architecture, assumptions, rules, the Go and contract guides, direct actions, testing, owners, a draft on production, forking, the extension contract, and a [glossary](docs/glossary.md).
-- `conformance/`: the format of each extension's conformance fixtures, which `fce`, the tooling repo's CLI, checks the extension against.
-- `internal/`: test helpers: a fake sign port, and the check that keeps an extension's conformance fixtures current.
-- `launcher/`: the language-agnostic PID 1 of the image; its own stdlib-only module.
-- `fce-version`: the versions of `fce`, the tooling repo's CLI, this scaffold works with.
-- `REPRODUCIBILITY.md`: what the image's hash depends on, and how to verify a registered one.
+The browser ciphertext is go-ethereum ECIES: a 65-byte ephemeral key, AES-128-CTR, and HMAC-SHA256. `web/test/ecies.test.ts` and `TestBrowserECIESDecrypts` share one ciphertext, and the Go test decrypts it with the fakenode key.
 
-Leave the [shared parts](docs/fork.md#what-is-yours) untouched; propose changes to them upstream.
+## Build
 
-## Requirements
+The module path is still `github.com/flare-foundation/fce-go-scaffold`. This tree's `fce-version` is `v0.0.3`.
 
-- Go 1.27.4 or higher
-- gcc, for the tests that run with cgo
-- Foundry 1.7.1 or higher
-- Docker with buildx, for the image: `make image`, `make repro` and `fce image-check`
-- `fce`, the CLI of the [tooling repo](https://github.com/flare-foundation/fce-tooling), at the version `fce-version` names, for conformance and the image checks
+The scaffold, its examples, and `fce` are the local checkout at `/Users/fassko/Documents/flare/fcc/v2-scaffold`:
 
-## Before you install or run anything
+```
+v2-scaffold/scaffold/examples/direct          sealed bids, the pattern for a flake
+v2-scaffold/scaffold/examples/external-api    a long-running fetch, the pattern for the snow reading
+v2-scaffold/tooling                           the fce CLI
+```
 
-- Get the scaffold, `fce`, Go and Foundry only from their official sources: `github.com/flare-foundation`, go.dev and getfoundry.sh.
-  Check the URL of any fork you start from.
-- Install `fce` at a release tag once there is one; an untagged build warns that it is a development build.
-- The repos pin everything they fetch: Go modules in `go.sum`, images by digest, contract dependencies in `soldeer.lock`.
-  Review a change to those files like code.
-- `fce` and the `make` targets build and run code, and `fce` signs with the keystore you give it: sign with a key that holds only test funds, never one with real funds.
-- Report anything suspicious to `security at flare dot network`, as [SECURITY.md](SECURITY.md) says.
+```bash
+make -C /Users/fassko/Documents/flare/fcc/v2-scaffold/tooling install
+```
 
-## Development
+```bash
+cd flareflake/contracts && forge soldeer install && forge test
+go test ./flareflake/...
+cd web && npm install && npm test && npm run dev
+```
 
-- `make lint`: golangci-lint (pinned in the Makefile), every module's `go.mod` must be tidy, forge fmt and forge lint for `sol/` and every extension's contracts, and `make drift`: each example's `Dockerfile` equals the template's outside its `# per extension:` blocks.
-- `make test`: go test, every module, with cgo off, then on with the race detector; then forge test for `sol/` and every extension's contracts.
-- `make test-fork`: forge test again, with the fork tests `make test` skips (`examples/owners`), on a fork of Coston2 or `FCE_FORK_URL`.
-- `make tidy`: go mod tidy, every module.
-- `make image`: build each extension's image as attested, load it as `fce/<dir>`, and print its config digest.
-- `make repro`: build each image twice without cache; the config digests must match.
+The shared `docs/` directory is the scaffold's. The extension lives in `flareflake/`, not `template/`.
 
-With `fce`, the tooling repo's CLI, at an extension directory:
+## Coston2
 
-- `fce conformance ./template`: build the extension and check it from the outside: its fixtures, then the rules every extension follows.
-- `fce image-check ./template`: build its image with `make image`, then check it from the outside: Dockerfile, config, hadolint, binaries, a smoke run.
-- `fce image ./template`: `make image`, for that extension.
-- `fce repro ./template`: `make repro`, for that extension.
+`fce` reads `instructionSender` from `flareflake/deployments/coston2.json`. The deploy script also writes `stakeToken`.
 
-`fce` also deploys and registers extensions, runs test machines of them, sets up wallets and copies their keys between machines, and sends instructions and direct actions; the tooling repo's README describes it.
+```bash
+fce conformance ./flareflake
+fce deploy -chain coston2 -account <name> ./flareflake
+fce add-version -chain coston2 -account <name> -platform GCP_AMD_SEV,GCP_INTEL_TDX ./flareflake
+fce governance -chain coston2 -account <name> -signers 0x… -threshold 1 ./flareflake
+```
 
-`fce` fails on recommendations too; the i-know-what-im-doing mode (`-i-know-what-im-doing`, or a file `fce-i-know-what-im-doing` in the extension's directory) turns them into warnings.
+A short test market can use a test version and `fce run`. Disable that version before anyone uses the public market: a test machine's operator can read the sealed sides.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+```bash
+fce add-version -chain coston2 -account <name> -test ./flareflake
+fce run -chain coston2 -account <name> ./flareflake
+fce disable-version -chain coston2 -account <name> -test ./flareflake
+```
+
+Open the real market only on a Confidential Space production machine, and do not restart it while the market is open. A restart makes a new key and the sealed flakes cannot be opened. After `refundAfter` (31 December 2026 for the Christmas market), anyone can call `enableRefunds`.
+
+The web app needs the deployed address and the machine's proxy:
+
+```bash
+cd web
+cp .env.local.example .env.local
+# NEXT_PUBLIC_FLAREFLAKE_ADDRESS, NEXT_PUBLIC_TEE_PROXY_URL
+npm run dev
+```
+
+Faucet C2FLR and USDT0: https://faucet.flare.network/coston2
+
+Production registration is in [deploy/gcp/README.md](deploy/gcp/README.md). The extension's commands and payloads are in [flareflake/README.md](flareflake/README.md).

@@ -1,0 +1,30 @@
+{
+  "chainId": 114,
+  "flareTeeManager": "0x1a9c4a0f9d76c0b1d91d22e24e573a9b377618ae",
+  "deployer": "0x0d09ff7630588e05e2449abd3ddd1d8d146bc5c2",
+  "instructionSender": "0x228db7d5fb597eb936d59bea934700669d83d0e9",
+  "registerTx": "0xecb4604a2320beee09654f618fe07babbd4f22ab8065972ad23f379959b1feef",
+  "extensionId": 67458,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "codeHash": "0x194844cf417dde867073e5ab7199fa4d21fd82b5dbe2bdea8b3d7fc18d10fdc2",
+      "platforms": [
+        "TEST_PLATFORM"
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "codeHash": "0xa13d2bee3b4a82f5b0490278be8a00f719b32efba73b0aeae77afe6efe52b718",
+      "platforms": [
+        "GCP_AMD_SEV"
+      ]
+    }
+  ],
+  "governance": {
+    "signers": [
+      "0x0d09ff7630588e05e2449abd3ddd1d8d146bc5c2"
+    ],
+    "threshold": 1
+  }
+}

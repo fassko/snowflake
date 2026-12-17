@@ -1,0 +1,12 @@
+{
+  "description": "names the first bet the TEE has not seen, and does not fetch weather",
+  "channel": "instruction",
+  "opType": "FLAKE",
+  "opCommand": "SETTLE",
+  "message": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002",
+  "result": {
+    "status": 0,
+    "log": "error: bet 2 missing",
+    "data": "0x"
+  }
+}

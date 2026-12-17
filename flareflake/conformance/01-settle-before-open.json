@@ -1,0 +1,12 @@
+{
+  "description": "refuses settlement before OPEN",
+  "channel": "instruction",
+  "opType": "FLAKE",
+  "opCommand": "SETTLE",
+  "message": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000",
+  "result": {
+    "status": 0,
+    "log": "error: market not open",
+    "data": "0x"
+  }
+}
